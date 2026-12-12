@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>MC METHOD LIFF TEST</title>
+
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 60px 20px;
+      background: #f7f7f7;
+      color: #222;
+    }
+
+    .status {
+      margin: 24px auto;
+      padding: 20px;
+      max-width: 360px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      line-height: 1.8;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      color: #16803c;
+    }
+
+    .error {
+      color: #b42318;
+    }
+
+    .version {
+      margin-top: 30px;
+      font-size: 12px;
+      color: #888;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>MC METHOD</h2>
+  <h3>LINE GUI TEST</h3>
+
+  <p>Phase 12-5B：LINE認証テスト</p>
+
+  <div id="status" class="status">
+    JavaScriptを起動しています...
+  </div>
+
+  <div class="version">
+    GitHub Pages / Phase 12-5B v1.0
+  </div>
+
+  <script>
+
+    const LIFF_ID = '2012756054-CpHroaZe';
+
+    let currentStep = 'JavaScript起動';
+    let finished = false;
+
+    function showStatus(message, type = '') {
+      const el = document.getElementById('status');
+      el.textContent = message;
+      el.className = 'status ' + type;
+    }
+
+    function showStep(step) {
+      currentStep = step;
+      showStatus('診断中：' + step);
+    }
+
+    function showError(message) {
+      finished = true;
+      showStatus(message, 'error');
+    }
+
+    async function startAuth() {
+
+      try {
+
+        showStep('LIFF SDK読み込み確認');
+
+        if (typeof liff === 'undefined') {
+          showError(
+            'LIFF SDKが読み込まれていません。'
+          );
+          return;
+        }
+
+        showStep('liff.init 実行中');
+
+        await liff.init({
+          liffId: LIFF_ID
+        });
+
+        showStep('liff.init 完了');
+
+        if (!liff.isLoggedIn()) {
+
+          showStep('LINEログインへ移動');
+
+          liff.login();
+          return;
+
+        }
+
+        showStep('IDトークン取得');
+
+        const idToken = liff.getIDToken();
+
+        if (!idToken) {
+          showError(
+            'IDトークンを取得できませんでした。'
+          );
+          return;
+        }
+
+        finished = true;
+
+        showStatus(
+          'LIFF初期化：成功\n' +
+          'LINEログイン：成功\n' +
+          'IDトークン取得：成功\n\n' +
+          'GASサーバー認証：未実装\n' +
+          '会員マスター照合：未実装',
+          'success'
+        );
+
+      } catch (error) {
+
+        showError(
+          'LIFF処理エラー\n' +
+          '停止位置：' + currentStep + '\n' +
+          (error.code || '') + '\n' +
+          (error.message || String(error))
+        );
+
+      }
+
+    }
+
+    setTimeout(function() {
+
+      if (!finished) {
+
+        showStatus(
+          '15秒経過：処理が完了していません。\n' +
+          '停止位置：' + currentStep,
+          'error'
+        );
+
+      }
+
+    }, 15000);
+
+    startAuth();
+
+  </script>
+
+</body>
+</html>
